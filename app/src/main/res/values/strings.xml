@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" translatable="false">MiniLauncher</string>
     <string name="search_hint">type to launch…</string>
     <string name="no_match">no match</string>
-    <string name="accessibility_desc">MinimalSF uses this only to lock your screen with the gesture you choose. No data is collected or read.</string>
-    <string name="extended_permission_desc">Lets MinimalSF ask MinimalSF Extended to force stop, clear, freeze or open apps in a window.</string>
+    <string name="accessibility_desc">MiniLauncher uses this only to lock your screen with the gesture you choose. No data is collected or read.</string>
+    <string name="extended_permission_desc">Lets MiniLauncher ask MinimalSF Extended to force stop, clear, freeze or open apps in a window.</string>
     <string name="settings">%1$s settings</string>
     <string name="dual">dual</string>
     <string name="work">work</string>
@@ -32,7 +33,7 @@
     <string name="now">now: </string>
     <string name="no_contacts_app_found">no contacts app found</string>
     <string name="app_shortcuts">app shortcuts</string>
-    <string name="android_only_lets_the_default">android only lets the default launcher use app shortcuts.\n\nset MinimalSF as your default launcher first.</string>
+    <string name="android_only_lets_the_default">android only lets the default launcher use app shortcuts.\n\nset MiniLauncher as your default launcher first.</string>
     <string name="open_settings">open settings</string>
     <string name="cancel">cancel</string>
     <string name="has_no_shortcuts">%1$s has no shortcuts</string>
@@ -47,16 +48,16 @@
     <string name="has_no_screens_to_open">%1$s has no screens to open</string>
     <string name="screens_some_may_need_extra">%1$s screens · some may need extra data and fail to open</string>
     <string name="enable_screen_lock">enable screen lock</string>
-    <string name="to_lock_the_screen_with">to lock the screen with a gesture, MinimalSF needs accessibility permission.\n\nonly the lock action is used - no data is read or collected.</string>
+    <string name="to_lock_the_screen_with">to lock the screen with a gesture, MiniLauncher needs accessibility permission.\n\nonly the lock action is used - no data is read or collected.</string>
     <string name="later">later</string>
     <string name="app_not_found_check_gesture">app not found - check gesture settings</string>
     <string name="screen_lock_unavailable">screen lock unavailable</string>
     <string name="locking_the_screen_needs_android">locking the screen needs android 9 or newer.\n\nyou can set %1$s to do something else in settings → gestures.</string>
     <string name="ok">ok</string>
-    <string name="to_lock_the_screen_with_2">to lock the screen with %1$s, MinimalSF needs accessibility permission.\n\nonly the lock action is used - no data is read or collected.</string>
+    <string name="to_lock_the_screen_with_2">to lock the screen with %1$s, MiniLauncher needs accessibility permission.\n\nonly the lock action is used - no data is read or collected.</string>
     <string name="type_to_launch_any_app">type to launch any app - one match opens on its own.\n\ntip: long press an app to give it a keyword, like \"wa\" for whatsapp.\n\nfonts, gestures, the now playing bar and more are in settings.</string>
-    <string name="n_nset_minimalsf_as_your">\n\nset MinimalSF as your default launcher so it opens when you press home.</string>
-    <string name="welcome_to_minimalsf">welcome to MinimalSF</string>
+    <string name="n_nset_minimalsf_as_your">\n\nset MiniLauncher as your default launcher so it opens when you press home.</string>
+    <string name="welcome_to_minimalsf">welcome to MiniLauncher</string>
     <string name="settings_2">settings</string>
     <string name="set_default">set default</string>
     <string name="can_t_open_on_this">can\'t open %1$s on this phone - try another gesture action</string>
@@ -82,7 +83,7 @@
     <string name="digital_wellbeing">digital wellbeing</string>
     <string name="close">close</string>
     <string name="shortcut_no_longer_available">shortcut no longer available</string>
-    <string name="set_minimalsf_as_your_home">set MinimalSF as your home app to open shortcuts</string>
+    <string name="set_minimalsf_as_your_home">set MiniLauncher as your home app to open shortcuts</string>
     <string name="can_t_open">can\'t open %1$s</string>
     <string name="on">[on]</string>
     <string name="off">[off]</string>
@@ -92,7 +93,7 @@
     <string name="search">search</string>
     <string name="opens_a_website">%1$s, opens a website</string>
     <string name="columns">columns · %1$s</string>
-    <string name="minimalsf_can_t_add_that">MinimalSF can\'t add that to the home screen</string>
+    <string name="minimalsf_can_t_add_that">MiniLauncher can\'t add that to the home screen</string>
     <string name="save_shortcut">save shortcut</string>
     <string name="from_n_nit_shows_up">\"%1$s\" from %2$s\n\nit shows up in search, and you can put it on a gesture in settings → gestures.</string>
     <string name="save">save</string>
@@ -112,7 +113,7 @@
     <string name="install_the_minimalsf_extended_plugin">install the MinimalSF Extended plugin to add these to the long press menu (needs Shizuku or root):\n\n• open in freeform\n• force stop\n• clear cache (root)\n• clear data\n• freeze\n\nit can also add apps\' built-in shortcuts (\"new chat\", \"new incognito tab\") to search.</string>
     <string name="get_it">get it ↗</string>
     <string name="extended_menu">extended menu</string>
-    <string name="minimalsf_v">MinimalSF v</string>
+    <string name="minimalsf_v">MiniLauncher v</string>
     <string name="no_browser_found">no browser found</string>
     <string name="auto_launch_delay">auto-launch delay</string>
     <string name="auto_launch_a_single_match">auto-launch a single match</string>
@@ -143,14 +144,14 @@
     <string name="show_screen_time">show screen time</string>
     <string name="on_needs_access">[on · needs access]</string>
     <string name="usage_access_needed">usage access needed</string>
-    <string name="to_show_today_s_screen">to show today\'s screen time, allow MinimalSF under usage access.\n\nit\'s read on this device only - nothing is sent anywhere.</string>
+    <string name="to_show_today_s_screen">to show today\'s screen time, allow MiniLauncher under usage access.\n\nit\'s read on this device only - nothing is sent anywhere.</string>
     <string name="skip">skip</string>
     <string name="show_now_playing_bar">show now playing bar</string>
     <string name="while_playing">[while playing]</string>
     <string name="always">[always]</string>
     <string name="now_playing_bar">now playing bar</string>
     <string name="notification_access_needed">notification access needed</string>
-    <string name="enable_notification_access_for_minimalsf">enable notification access for MinimalSF to read now playing info.\n\nno data is tracked.</string>
+    <string name="enable_notification_access_for_minimalsf">enable notification access for MiniLauncher to read now playing info.\n\nno data is tracked.</string>
     <string name="show_todo">show todo</string>
     <string name="search_bar_position">search bar position</string>
     <string name="bottom">[bottom]</string>

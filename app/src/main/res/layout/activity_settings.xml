@@ -115,7 +115,7 @@
             android:gravity="center"
             android:paddingTop="4dp"
             android:paddingBottom="30dp"
-            android:text="MinimalSF"
+            android:text="@string/app_name"
             android:textColor="@color/grey_444"
             android:textSize="10sp"
             android:fontFamily="monospace"
