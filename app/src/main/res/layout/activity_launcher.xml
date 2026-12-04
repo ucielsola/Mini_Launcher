@@ -53,6 +53,11 @@
     <LinearLayout android:id="@+id/resultsGroup" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
 
+    <!-- Kept directly above the active search slot, including when search is at the bottom. -->
+    <LinearLayout android:id="@+id/quickAccessRow" android:layout_width="match_parent"
+        android:layout_height="52dp" android:orientation="horizontal" android:gravity="center"
+        android:paddingHorizontal="20dp" android:visibility="gone" />
+
     <!-- Search TOP slot -->
     <FrameLayout android:id="@+id/searchTopSlot"
         android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="20dp">

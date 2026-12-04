@@ -154,6 +154,9 @@ class SettingsActivity : AppCompatActivity() {
 
         pageRow(PAGE_LOOK)
         pageRow(PAGE_HOME)
+        row("Accesos rápidos", { "${Prefs.quickApps(this).size}/${Prefs.MAX_QUICK_APPS} →" }) {
+            QuickAccessSettings.show(this) { refresh() }
+        }
         pageRow(PAGE_SEARCH)
         pageRow(PAGE_ALL_APPS)
         row(str(R.string.gestures), { "→" }) { startActivity(Intent(this, GesturesActivity::class.java)) }

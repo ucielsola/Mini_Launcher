@@ -22,5 +22,6 @@ data class AppInfo(
 ) {
     // Pre-lowercased once so search doesn't allocate per keystroke
     val labelLower: String = matchLabel.lowercase()
+    val searchLabel: String = SearchText.normalize(matchLabel)
     val isShortcut get() = shortcutId != null
 }

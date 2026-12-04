@@ -3,6 +3,7 @@ package com.minimal.launcher
 import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONObject
+import org.json.JSONArray
 
 object Prefs {
     private const val P = "launcher_prefs"
@@ -40,6 +41,21 @@ object Prefs {
 
     fun searchAtBottom(c: Context) = p(c).getBoolean("search_bottom", false)
     fun setSearchAtBottom(c: Context, v: Boolean) { p(c).edit().putBoolean("search_bottom", v).apply() }
+
+    const val MAX_QUICK_APPS = 6
+
+    fun quickApps(c: Context): List<String> = try {
+        val items = JSONArray(p(c).getString("quick_apps", "[]"))
+        (0 until items.length()).map { items.getString(it) }.filter { it.isNotBlank() }.distinct().take(MAX_QUICK_APPS)
+    } catch (_: org.json.JSONException) { emptyList() }
+
+    fun setQuickApps(c: Context, keys: List<String>) {
+        val valid = keys.filter { it.isNotBlank() }.distinct().take(MAX_QUICK_APPS)
+        p(c).edit().putString("quick_apps", JSONArray(valid).toString()).apply()
+    }
+
+    fun quickAppBadges(c: Context) = p(c).getBoolean("quick_app_badges", true)
+    fun setQuickAppBadges(c: Context, on: Boolean) { p(c).edit().putBoolean("quick_app_badges", on).apply() }
 
     // --- What's on the home screen ---
     fun showClock(c: Context) = p(c).getBoolean("show_clock", true)
@@ -214,7 +230,7 @@ object Prefs {
 
     /** Package that already owns [keyword], if any (ignoring [exceptPkg]). */
     fun keywordOwner(c: Context, keyword: String, exceptPkg: String): String? =
-        getKeywords(c).entries.firstOrNull { it.value == keyword.trim().lowercase() && it.key != exceptPkg }?.key
+        getKeywords(c).entries.firstOrNull { SearchText.normalize(it.value) == SearchText.normalize(keyword.trim()) && it.key != exceptPkg }?.key
 
     // --- Hidden apps: set of package names ---
     private const val HIDDEN_KEY = "hidden_apps"

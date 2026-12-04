@@ -35,7 +35,7 @@ class AppAdapter(
     fun update(newApps: List<AppInfo>, newQuery: String, newHidden: Set<String> = hidden) {
         val old = apps
         val oldHidden = hidden
-        val q = newQuery.lowercase()
+        val q = SearchText.normalize(newQuery)
         // Highlight depends on the query, so a changed query must rebind rows that stay put
         val queryChanged = q != query
         apps = newApps; query = q; hidden = newHidden
@@ -91,13 +91,11 @@ class AppAdapter(
         holder.name.setTextSize(TypedValue.COMPLEX_UNIT_SP, (if (grid) 11f else 14f) * sizeMultiplier)
 
         val name = app.label
-        // Searched in the label itself: lowercasing can change its length ("İ"), which puts labelLower's
-        // positions past the end of the label
-        val idx = if (query.isEmpty()) -1 else name.indexOf(query, ignoreCase = true)
-        holder.name.text = if (idx >= 0) {
+        val range = SearchText.matchRange(name, query)
+        holder.name.text = if (range != null) {
             SpannableString(name).apply {
-                setSpan(ForegroundColorSpan(Theme.fg), idx, idx + query.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                setSpan(StyleSpan(Typeface.BOLD), idx, idx + query.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(ForegroundColorSpan(Theme.fg), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(StyleSpan(Typeface.BOLD), range.first, range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         } else name
 

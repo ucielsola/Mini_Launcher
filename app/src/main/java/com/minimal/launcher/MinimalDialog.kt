@@ -367,7 +367,7 @@ object MinimalDialog {
                     override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                     override fun afterTextChanged(s: android.text.Editable?) {
                         val q = s?.toString()?.trim().orEmpty()
-                        adapter.update(if (q.isEmpty()) apps else apps.filter { it.label.contains(q, ignoreCase = true) }, "")
+                        adapter.update(if (q.isEmpty()) apps else apps.filter { SearchText.normalize(it.label).contains(SearchText.normalize(q)) }, "")
                         list.scrollToPosition(0)
                     }
                 })

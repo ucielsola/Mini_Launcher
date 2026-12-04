@@ -31,6 +31,7 @@ https://github.com/user-attachments/assets/63c2fac5-67a9-4997-858d-60da1021822d
 Installs alongside the official app as `io.github.ucielsola.minilauncher` (Android 8+).
 
 - **Weather:** tap the widget to search for and save cities manually, select or remove them. Swipe horizontally to switch cities. Shows current conditions, feels-like temperature and a compact three-day forecast, refreshed every 15 minutes. Data: [Open-Meteo](https://open-meteo.com/), location search: [GeoNames via Open-Meteo](https://open-meteo.com/en/docs/geocoding-api). No GPS permission.
+- **Quick apps:** Settings → Accesos rápidos lets you select, replace, remove and reorder up to six apps. Their grayscale icons appear above the search bar. Optional badges count active notifications, omit ongoing notifications, and avoid counting group summaries twice. Enable notification access for MiniLauncher in the same settings menu; counts stay in memory and notification contents are never stored or sent.
 - **USDC/ARS:** ARQ's `usdc_ars` bid, refreshed every minute while the home is visible and on return. Tap for details or manual refresh. No background service or notifications.
 - Both widgets retain the last valid data on connection errors and show timestamps and an error/stale status. Widgets hide while searching or browsing all apps. Locations and cached data stay in this app's private storage.
 - The official Extended plugin requires the author's signing key, so it is unavailable to this independently signed fork.

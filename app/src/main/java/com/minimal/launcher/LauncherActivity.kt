@@ -109,6 +109,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     private lateinit var todoAdapter: InlineTodoAdapter
 
     private lateinit var homeWidgets: HomeWidgets
+    private lateinit var quickAccess: QuickAccessRow
 
     private lateinit var adapter: AppAdapter
     private val handler = Handler(Looper.getMainLooper())
@@ -220,6 +221,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
         footerGroup = findViewById(R.id.footerGroup)
         navGroup = findViewById(R.id.navGroup)
 
+        quickAccess = QuickAccessRow(this) { app, icon -> launchApp(app, icon) }
         homeWidgets = HomeWidgets(this)
         applyOrientation()
         setupInsets()
@@ -346,6 +348,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
 
     override fun onDestroy() {
         homeWidgets.close()
+        quickAccess.stop()
         Prefs.unregisterListener(this, prefsListener)
         watchWallpaperColours(false)
         AppRepository.removeListener(appsListener)
@@ -354,6 +357,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     }
 
     private fun onAppsChanged() {
+        quickAccess.refresh()
         refreshBuiltInShortcuts()
         // Refresh whatever is on screen. Only auto-launch if the user is actively on the home screen
         // (e.g. typed before the first load finished), not because a package changed in the background.
@@ -537,7 +541,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     /** Not on anything you can tap: the clock, search, todo, music bar, buttons or an app row. */
     private fun isEmptySpace(e: MotionEvent): Boolean {
         if (startsIn(e, clockText, screenTimeText, searchTopSlot, searchBottomSlot, autoLaunchBar,
-                musicBar, musicTipView, todoSection, navGroup, findViewById<View>(R.id.homeWidgets))) return false
+                musicBar, musicTipView, todoSection, navGroup, quickAccess.view, findViewById<View>(R.id.homeWidgets))) return false
         if (!appList.isShown || !appList.getGlobalVisibleRect(hitRect)) return true
         if (!hitRect.contains(e.rawX.toInt(), e.rawY.toInt())) return true
         return appList.findChildViewUnder(e.rawX - hitRect.left, e.rawY - hitRect.top) == null
@@ -624,6 +628,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     private fun applyUi() {
         uiDirty = false
         applySearchPosition()
+        quickAccess.refresh()
         applyHomeVisibility()
         applyFont()
         applyWallpaper()
@@ -828,6 +833,9 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
             target.addView(clearBtn)
             if (hadFocus) searchInput.requestFocus()
         }
+        val parent = target.parent as ViewGroup
+        (quickAccess.view.parent as? ViewGroup)?.removeView(quickAccess.view)
+        parent.addView(quickAccess.view, parent.indexOfChild(target))
         target.visibility = View.VISIBLE
         other.visibility = View.GONE
     }
@@ -857,6 +865,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
         if (uiDirty || wasLight != Theme.light) applyUi()
         applyExtended()
         homeWidgets.resume()
+        quickAccess.refresh()
 
         handler.removeCallbacks(clockRunnable); handler.post(clockRunnable)
         handler.removeCallbacks(ramRunnable)
@@ -876,11 +885,13 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     override fun onStart() {
         super.onStart()
         startMusic()
+        quickAccess.start()
     }
 
     override fun onStop() {
         super.onStop()
         stopMusic()
+        quickAccess.stop()
         // Reset while hidden, so returning home shows a clean screen without a visible flicker
         resetHomeState()
     }
@@ -942,7 +953,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
                 pullStartX = ev.rawX; pullStartY = ev.rawY; pullTriggered = false
                 // Only watch directions that have an action, and never steal a scroll from a list
                 // that can still move that way, or a horizontal drag inside the music bar / text boxes
-                val home = gesturesAllowed() && !startsIn(ev, findViewById<View>(R.id.homeWidgets))
+                val home = gesturesAllowed() && !startsIn(ev, quickAccess.view, findViewById<View>(R.id.homeWidgets))
                 swipeDown = home && Prefs.gesture(this, Prefs.Gesture.SWIPE_DOWN).isNotEmpty() && !startsInList(ev, -1)
                 swipeUp = home && Prefs.gesture(this, Prefs.Gesture.SWIPE_UP).isNotEmpty() && !startsInList(ev, 1)
                 val sideways = home && !startsIn(ev, musicBar, searchInput, todoInput)
@@ -1101,6 +1112,15 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
      * get the space - with the keyboard up there was none left for them.
      */
     private fun updateCompact() {
+        quickAccess.setHomeVisible(!showingAllApps && searchInput.text.isNullOrBlank() && !todoInput.hasFocus())
+        // Recover the clock's decorative top margin when the keyboard and quick row need the space.
+        val tightHeader = !landscape && widgetKeyboardVisible && quickAccess.view.visibility == View.VISIBLE
+        val clockMargin = dp(if (landscape) 16f else if (tightHeader) 0f else 32f).toInt()
+        val clockParams = clockText.layoutParams as ViewGroup.MarginLayoutParams
+        if (clockParams.topMargin != clockMargin) {
+            clockParams.topMargin = clockMargin
+            clockText.layoutParams = clockParams
+        }
         homeWidgets.setCompact(landscape || widgetKeyboardVisible)
         homeWidgets.setHomeVisible(!showingAllApps && searchInput.text.isNullOrBlank() && !todoInput.hasFocus())
         // Landscape results have their own pane, so only a docked keyboard's lost height matters there.
@@ -1519,7 +1539,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
             keyword.contains(q) -> 3
             else -> null
         }
-        val label = app.labelLower
+        val label = app.searchLabel
         return when {
             label.startsWith(q) -> 0
             keyword?.startsWith(q) == true -> 1
@@ -1563,7 +1583,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
 
     private fun filterApps(raw: String, allowAutoLaunch: Boolean = true) {
         cancelAutoLaunch()
-        val q = raw.trim().lowercase()
+        val q = SearchText.normalize(raw.trim())
         updateCompact()
         clearBtn.visibility = if (raw.isNotEmpty()) View.VISIBLE else View.GONE
         updateSearchVisibility()
@@ -1579,7 +1599,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
 
         val apps = AppRepository.apps
         val hidden = Prefs.getHiddenApps(this)
-        val keywords = Prefs.getKeywords(this)
+        val keywords = Prefs.getKeywords(this).mapValues { SearchText.normalize(it.value) }
 
         // Exact keyword wins outright (an app's, or a saved shortcut's)
         val keywordMatch = apps.firstOrNull { it.key !in hidden && keywords[it.key] == q }
