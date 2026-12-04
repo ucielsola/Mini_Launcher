@@ -16,8 +16,19 @@ internal object WidgetData {
         fun json() = JSONObject().put("id", id).put("name", name)
             .put("latitude", latitude).put("longitude", longitude)
     }
-    data class Day(val date: LocalDate, val code: Int, val low: Double, val high: Double, val rain: Int)
-    data class Weather(val temperature: Double, val feelsLike: Double, val code: Int, val at: Instant, val days: List<Day>)
+    data class Day(val date: LocalDate, val code: Int, val low: Double, val high: Double, val rain: Int,
+        val precipitation: Double? = null, val uv: Double? = null, val wind: Double? = null,
+        val gusts: Double? = null, val windDirection: Double? = null, val feelsLow: Double? = null,
+        val feelsHigh: Double? = null, val sunrise: Instant? = null, val sunset: Instant? = null)
+    data class Current(val humidity: Double?, val wind: Double?, val direction: Double?, val gusts: Double?,
+        val pressure: Double?, val clouds: Double?, val precipitation: Double?, val rain: Double?,
+        val showers: Double?, val snowfall: Double?, val isDay: Boolean?)
+    data class Hour(val at: Instant, val temperature: Double, val code: Int, val rainChance: Double?,
+        val precipitation: Double?, val feelsLike: Double?, val humidity: Double?, val wind: Double?)
+    data class Weather(val temperature: Double, val feelsLike: Double, val code: Int, val at: Instant,
+        val days: List<Day>, val current: Current? = null, val hours: List<Hour> = emptyList(), val timezone: String = "UTC", val utcOffsetSeconds: Int = 0) {
+        val hasDetails get() = current != null && hours.isNotEmpty() && days.size >= 7
+    }
 
     fun quote(body: String): Quote {
         val items = JSONArray(body)
@@ -55,20 +66,56 @@ internal object WidgetData {
 
     fun weather(body: String): Weather {
         val root = JSONObject(body)
+        val offset = ZoneOffset.ofTotalSeconds(root.getInt("utc_offset_seconds"))
+        // Open-Meteo ISO timestamps use this fixed offset throughout a response, including across DST.
+        fun timestamp(raw: String) = LocalDateTime.parse(raw).toInstant(offset)
         val now = root.getJSONObject("current")
+        val at = timestamp(now.getString("time"))
         val daily = root.getJSONObject("daily")
         val dates = daily.getJSONArray("time")
         require(dates.length() >= 3) { "Pronóstico incompleto" }
-        val days = (0 until 3).map { i ->
+        val days = (0 until minOf(dates.length(), 7)).map { i ->
             val low = finite(daily.getJSONArray("temperature_2m_min").getDouble(i))
             val high = finite(daily.getJSONArray("temperature_2m_max").getDouble(i))
             require(low <= high) { "Temperaturas inválidas" }
             val rain = daily.getJSONArray("precipitation_probability_max").getInt(i)
             require(rain in 0..100) { "Probabilidad inválida" }
-            Day(LocalDate.parse(dates.getString(i)), daily.getJSONArray("weather_code").getInt(i), low, high, rain)
+            Day(LocalDate.parse(dates.getString(i)), daily.getJSONArray("weather_code").getInt(i), low, high, rain,
+                number(daily, "precipitation_sum", i), number(daily, "uv_index_max", i),
+                number(daily, "wind_speed_10m_max", i), number(daily, "wind_gusts_10m_max", i),
+                number(daily, "wind_direction_10m_dominant", i), number(daily, "apparent_temperature_min", i),
+                number(daily, "apparent_temperature_max", i),
+                daily.optJSONArray("sunrise")?.optString(i)?.takeIf { it.isNotBlank() && it != "null" }?.let(::timestamp),
+                daily.optJSONArray("sunset")?.optString(i)?.takeIf { it.isNotBlank() && it != "null" }?.let(::timestamp))
+        }
+        val details = if (now.has("relative_humidity_2m")) Current(
+            number(now, "relative_humidity_2m"), number(now, "wind_speed_10m"), number(now, "wind_direction_10m"),
+            number(now, "wind_gusts_10m"), number(now, "pressure_msl"), number(now, "cloud_cover"),
+            number(now, "precipitation"), number(now, "rain"), number(now, "showers"), number(now, "snowfall"),
+            number(now, "is_day")?.let { it == 1.0 }) else null
+        val hourly = root.optJSONObject("hourly")
+        val hours = if (hourly == null) emptyList() else {
+            val times = hourly.getJSONArray("time")
+            (0 until times.length()).map { i ->
+                Hour(timestamp(times.getString(i)), finite(hourly.getJSONArray("temperature_2m").getDouble(i)),
+                    hourly.getJSONArray("weather_code").getInt(i), number(hourly, "precipitation_probability", i),
+                    number(hourly, "precipitation", i), number(hourly, "apparent_temperature", i),
+                    number(hourly, "relative_humidity_2m", i), number(hourly, "wind_speed_10m", i))
+            }.filter { it.at >= at.truncatedTo(java.time.temporal.ChronoUnit.HOURS) }.take(24)
         }
         return Weather(finite(now.getDouble("temperature_2m")), finite(now.getDouble("apparent_temperature")),
-            now.getInt("weather_code"), LocalDateTime.parse(now.getString("time")).toInstant(ZoneOffset.ofTotalSeconds(root.getInt("utc_offset_seconds"))), days)
+            now.getInt("weather_code"), at, days, details, hours, root.optString("timezone", offset.id), offset.totalSeconds)
+    }
+
+    private fun number(obj: JSONObject, key: String, index: Int? = null): Double? {
+        val raw = if (index == null) obj.opt(key) else obj.optJSONArray(key)?.opt(index)
+        if (raw == null || raw == JSONObject.NULL) return null
+        val value = finite(raw.toString().toDouble())
+        if (key in setOf("relative_humidity_2m", "cloud_cover", "precipitation_probability"))
+            require(value in 0.0..100.0) { "Porcentaje meteorológico inválido" }
+        if (key.startsWith("precipitation") || key in setOf("wind_speed_10m", "wind_speed_10m_max", "wind_gusts_10m", "wind_gusts_10m_max", "rain", "showers", "snowfall", "uv_index_max"))
+            require(value >= 0) { "Dato meteorológico inválido" }
+        return value
     }
 
     private fun finite(value: Double): Double {

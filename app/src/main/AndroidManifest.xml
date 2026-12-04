@@ -91,6 +91,12 @@
             android:exported="false" />
 
 
+        <activity
+            android:name=".WeatherSettingsActivity"
+            android:theme="@style/LauncherTheme"
+            android:windowSoftInputMode="stateHidden"
+            android:exported="false" />
+
         <!-- Now playing and quick-app badges (optional, user-enabled notification access) -->
         <service
             android:name=".MusicNotificationListener"

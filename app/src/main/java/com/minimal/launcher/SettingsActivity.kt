@@ -154,6 +154,9 @@ class SettingsActivity : AppCompatActivity() {
 
         pageRow(PAGE_LOOK)
         pageRow(PAGE_HOME)
+        row("Clima", { "${WeatherLocations.load(this).places.size} ubicaciones →" }) {
+            startActivity(Intent(this, WeatherSettingsActivity::class.java))
+        }
         row("Accesos rápidos", { "${Prefs.quickApps(this).size}/${Prefs.MAX_QUICK_APPS} →" }) {
             QuickAccessSettings.show(this) { refresh() }
         }

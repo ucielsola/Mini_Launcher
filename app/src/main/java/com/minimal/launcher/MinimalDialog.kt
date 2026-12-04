@@ -72,6 +72,24 @@ object MinimalDialog {
         addView(child)
     }
 
+    /** A large, scrollable detail panel with persistent actions. */
+    fun weatherPanel(ctx: Context, heading: String, content: View, configure: () -> Unit, refresh: () -> Unit): Dialog {
+        val dialog = newDialog(ctx)
+        val root = frame(ctx)
+        root.addView(title(ctx, heading))
+        root.addView(divider(ctx))
+        root.addView(scrollable(ctx, content, 0.62f))
+        root.addView(divider(ctx))
+        root.addView(buttonRow(ctx, listOf(
+            "Ubicaciones" to { dialog.dismiss(); configure() },
+            "Actualizar" to refresh,
+            "Cerrar" to { dialog.dismiss() }
+        )))
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        show(dialog, root, 380)
+        return dialog
+    }
+
     /** Message with up to three buttons, left to right: [negativeText], [neutralText], [positiveText]. */
     fun confirm(ctx: Context, title: String? = null, message: String, positiveText: String,
                 negativeText: String? = null, onPositive: () -> Unit, onNegative: (() -> Unit)? = null,
