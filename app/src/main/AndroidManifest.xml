@@ -28,6 +28,7 @@
         <!-- Google Fonts provider (Play services) for font downloads -->
         <provider android:authorities="com.google.android.gms.fonts" />
     </queries>
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
     <!-- Tap the clock → alarms. Samsung's clock only accepts that from apps with this (normal, auto-granted) permission -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />

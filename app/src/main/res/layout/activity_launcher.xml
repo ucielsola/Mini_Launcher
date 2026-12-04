@@ -46,6 +46,8 @@
         android:background="@drawable/ripple_borderless" android:clickable="true" android:focusable="true"
         android:visibility="gone" />
 
+    <include layout="@layout/home_widgets" />
+
     </LinearLayout>
 
     <LinearLayout android:id="@+id/resultsGroup" android:layout_width="match_parent"

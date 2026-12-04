@@ -94,6 +94,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     private var infoPane: View? = null
     private var paneDivider: View? = null
     private var dockedIme = false
+    private var widgetKeyboardVisible = false
     private var floatingIme = false
 
     private lateinit var todoList: MaxHeightRecyclerView
@@ -106,6 +107,8 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     private lateinit var scrubber: AlphabetScrubber
     private var todos = mutableListOf<TodoItem>()
     private lateinit var todoAdapter: InlineTodoAdapter
+
+    private lateinit var homeWidgets: HomeWidgets
 
     private lateinit var adapter: AppAdapter
     private val handler = Handler(Looper.getMainLooper())
@@ -217,6 +220,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
         footerGroup = findViewById(R.id.footerGroup)
         navGroup = findViewById(R.id.navGroup)
 
+        homeWidgets = HomeWidgets(this)
         applyOrientation()
         setupInsets()
         todoInput.setOnFocusChangeListener { _, _ -> updateCompact() }
@@ -341,6 +345,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     }
 
     override fun onDestroy() {
+        homeWidgets.close()
         Prefs.unregisterListener(this, prefsListener)
         watchWallpaperColours(false)
         AppRepository.removeListener(appsListener)
@@ -370,7 +375,10 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             // A floating keyboard reports (almost) no height, so it would sit on top of the content.
             // Apps can't ask where it is, so keep clear the side chosen in settings.
-            val docked = landscape && imeVisible && imeBottom >= dp(KEYBOARD_MIN_DOCKED_DP)
+            val widgetIme = imeVisible && imeBottom >= dp(KEYBOARD_MIN_DOCKED_DP)
+            val widgetImeChanged = widgetIme != widgetKeyboardVisible
+            widgetKeyboardVisible = widgetIme
+            val docked = landscape && widgetIme
             floatingIme = landscape && imeVisible && !docked
             val reserve = if (floatingIme) minOf(dp(FLOATING_KEYBOARD_DP), v.width * 0.4f).toInt() else 0
             val onLeft = Prefs.floatingKeyboardLeft(this)
@@ -381,7 +389,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
                 v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, max(bars.bottom, imeBottom))
             }
             syncDimToKeyboard()
-            if (docked != dockedIme) { dockedIme = docked; updateCompact() }
+            if (docked != dockedIme || widgetImeChanged) { dockedIme = docked; updateCompact() }
             WindowInsetsCompat.CONSUMED
         }
         ViewCompat.setWindowInsetsAnimationCallback(rootLayout,
@@ -440,9 +448,11 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
             }
             val info = pane()
-            info.addView(headerGroup, rows(wrap))
-            // Pushes music + todo to the bottom of the pane
-            info.addView(View(this), rows(0, 1f))
+            // Weather adds variable height; scroll the header instead of squeezing the app list or footer.
+            info.addView(android.widget.ScrollView(this).apply {
+                isFillViewport = false
+                addView(headerGroup, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap))
+            }, rows(0, 1f))
             info.addView(footerGroup, rows(wrap))
             val apps = pane()
             apps.addView(resultsGroup, rows(0, 1f))
@@ -527,7 +537,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     /** Not on anything you can tap: the clock, search, todo, music bar, buttons or an app row. */
     private fun isEmptySpace(e: MotionEvent): Boolean {
         if (startsIn(e, clockText, screenTimeText, searchTopSlot, searchBottomSlot, autoLaunchBar,
-                musicBar, musicTipView, todoSection, navGroup)) return false
+                musicBar, musicTipView, todoSection, navGroup, findViewById<View>(R.id.homeWidgets))) return false
         if (!appList.isShown || !appList.getGlobalVisibleRect(hitRect)) return true
         if (!hitRect.contains(e.rawX.toInt(), e.rawY.toInt())) return true
         return appList.findChildViewUnder(e.rawX - hitRect.left, e.rawY - hitRect.top) == null
@@ -621,6 +631,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
         updateMusicBarVisibility()
         applyAppListLayout()
         updateHomeTip()
+        homeWidgets.refreshAppearance()
         clockFormat = null
         updateClock()
         if (showingAllApps) { adapter.update(AppRepository.apps, "", Prefs.getHiddenApps(this)); updateScrubber() }
@@ -845,6 +856,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
         Theme.update(this)
         if (uiDirty || wasLight != Theme.light) applyUi()
         applyExtended()
+        homeWidgets.resume()
 
         handler.removeCallbacks(clockRunnable); handler.post(clockRunnable)
         handler.removeCallbacks(ramRunnable)
@@ -852,6 +864,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     }
 
     override fun onPause() {
+        homeWidgets.pause()
         super.onPause()
         handler.removeCallbacks(clockRunnable)
         handler.removeCallbacks(ramRunnable)
@@ -929,7 +942,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
                 pullStartX = ev.rawX; pullStartY = ev.rawY; pullTriggered = false
                 // Only watch directions that have an action, and never steal a scroll from a list
                 // that can still move that way, or a horizontal drag inside the music bar / text boxes
-                val home = gesturesAllowed()
+                val home = gesturesAllowed() && !startsIn(ev, findViewById<View>(R.id.homeWidgets))
                 swipeDown = home && Prefs.gesture(this, Prefs.Gesture.SWIPE_DOWN).isNotEmpty() && !startsInList(ev, -1)
                 swipeUp = home && Prefs.gesture(this, Prefs.Gesture.SWIPE_UP).isNotEmpty() && !startsInList(ev, 1)
                 val sideways = home && !startsIn(ev, musicBar, searchInput, todoInput)
@@ -1088,6 +1101,8 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
      * get the space - with the keyboard up there was none left for them.
      */
     private fun updateCompact() {
+        homeWidgets.setCompact(landscape || widgetKeyboardVisible)
+        homeWidgets.setHomeVisible(!showingAllApps && searchInput.text.isNullOrBlank() && !todoInput.hasFocus())
         // Landscape results have their own pane, so only a docked keyboard's lost height matters there.
         // The clock and music fit beside it; typing a task swaps them for the todo section.
         val compact = if (landscape) dockedIme else showingAllApps || searchInput.text.isNotBlank()
@@ -1111,7 +1126,7 @@ class LauncherActivity : AppCompatActivity(), GestureActions.Host {
     /** With everything on the left hidden, search and apps take the whole width instead of half. */
     private fun updatePanes() {
         val info = infoPane ?: return
-        val hasContent = listOf(clockText, dateText, ramText, screenTimeText, musicBar, musicTipView, todoSection)
+        val hasContent = listOf(clockText, dateText, ramText, screenTimeText, musicBar, musicTipView, todoSection, findViewById<View>(R.id.homeWidgets))
             .any { it.visibility == View.VISIBLE }
         val v = if (hasContent) View.VISIBLE else View.GONE
         info.visibility = v

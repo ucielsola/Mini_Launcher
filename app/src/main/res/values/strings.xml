@@ -219,4 +219,6 @@
     <string name="important">important</string>
     <string name="close_tip">[✕ close]</string>
     <string name="action_needs_root">%1$s · needs root</string>
+    <string name="widget_weather_manage">Clima. Deslizá para cambiar de ciudad; tocá para administrar ubicaciones.</string>
+    <string name="widget_quote_details">Cotización USDC en pesos. Tocá para ver detalles.</string>
 </resources>

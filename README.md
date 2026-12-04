@@ -3,7 +3,7 @@
 
 **Super Fast. Minimal. Monochrome. Under 1 MB.**
 
-A lightweight, black & white Android home launcher built purely for speed. Type to search, auto-launch apps instantly. No bloat, no ads, no tracking, no network calls.
+A lightweight, black & white Android home launcher built purely for speed. Type to search, auto-launch apps instantly. No ads or tracking. This MiniLauncher fork adds weather and USDC/ARS home widgets.
 
 🌐 **Website:** [dhiraj-j-s.github.io/MinimalSF_Launcher](https://dhiraj-j-s.github.io/MinimalSF_Launcher/), try the type-to-launch demo right in your browser.
 
@@ -25,6 +25,24 @@ https://github.com/user-attachments/assets/63c2fac5-67a9-4997-858d-60da1021822d
 🧩 **Need more features?** Get the optional [MinimalSF Extended](https://github.com/DHIRAJ-J-S/MinimalSF_Extended) plugin.
 
 ---
+
+## MiniLauncher fork
+
+Installs alongside the official app as `io.github.ucielsola.minilauncher` (Android 8+).
+
+- **Weather:** tap the widget to search for and save cities manually, select or remove them. Swipe horizontally to switch cities. Shows current conditions, feels-like temperature and a compact three-day forecast, refreshed every 15 minutes. Data: [Open-Meteo](https://open-meteo.com/), location search: [GeoNames via Open-Meteo](https://open-meteo.com/en/docs/geocoding-api). No GPS permission.
+- **USDC/ARS:** ARQ's `usdc_ars` bid, refreshed every minute while the home is visible and on return. Tap for details or manual refresh. No background service or notifications.
+- Both widgets retain the last valid data on connection errors and show timestamps and an error/stale status. Widgets hide while searching or browsing all apps. Locations and cached data stay in this app's private storage.
+- The official Extended plugin requires the author's signing key, so it is unavailable to this independently signed fork.
+
+Build locally with Android Studio's Java runtime and the installed SDK:
+
+```bash
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+bash ./gradlew assembleDebug testDebugUnitTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
 ## Features
 
@@ -128,6 +146,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 | Permission | Why |
 |---|---|
+| `INTERNET` | Fetch weather, search manually entered cities and refresh ARQ quotes |
 | `<queries>` for launcher apps | List apps that have a launcher icon (no `QUERY_ALL_PACKAGES` needed) |
 | `EXPAND_STATUS_BAR` | Pull down notification panel from home screen |
 | `REQUEST_DELETE_PACKAGES` | Uninstall apps from long-press menu |
@@ -141,7 +160,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list.
 
 ## 🛡️ Privacy
 
-- 🚫 **Zero network** - the app has no internet permission. Optional font downloads are fetched by Google Play services, not by the app
+- 🌐 **Widget network access** - weather and location searches use Open-Meteo; USDC/ARS uses ARQ. Optional font downloads are fetched by Google Play services.
 - 🚫 **Zero tracking** - no analytics, no telemetry, no data collection
 - 🚫 **Zero ads** - completely ad-free, forever
 - 🚫 **Zero location** - no GPS or location access
